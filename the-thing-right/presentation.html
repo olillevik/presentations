@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Thing Right</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --ink: #0b0a09;
+    --paper: #f3ecdf;
+    --dim: #a39a8c;
+    --faint: #6a6359;
+    --amber: #f0a941;
+    --ember: #ea6a48;
+    --line: rgba(243, 236, 223, 0.14);
+    --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    color: var(--paper);
+    overflow: hidden;
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* The stage is a fixed 1600x900 frame, scaled to fit any screen. */
+  #stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 1600px;
+    height: 900px;
+    margin: -450px 0 0 -800px;
+    background: var(--ink);
+    overflow: hidden;
+    transform-origin: center center;
+    cursor: default;
+    user-select: none;
+  }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.62) 100%);
+  }
+
+  /* ---------- Slides ---------- */
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 120px 130px 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.7s ease;
+  }
+
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 20%) var(--gy, 30%), var(--glow, rgba(240, 169, 65, 0.13)), transparent 46%);
+  }
+
+  .slide > * { position: relative; }
+
+  .r { opacity: 0; }
+
+  .slide.active .r {
+    animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 140ms + 200ms);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  [data-step] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  [data-step].on {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- Chrome: slate, counter, progress ---------- */
+
+  .slate, .counter {
+    position: absolute;
+    top: 50px;
+    z-index: 6;
+    font-family: var(--mono);
+    font-size: 15px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .slate { left: 130px; }
+  .slate b { color: var(--amber); font-weight: 500; }
+  .counter { right: 130px; }
+
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0;
+    z-index: 6;
+    background: var(--amber);
+    transition: width 0.6s ease;
+  }
+
+  /* ---------- Type ---------- */
+
+  h1, h2, p { margin: 0; }
+
+  .display {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 92px;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  .display em, .head em {
+    font-style: italic;
+    color: var(--amber);
+  }
+
+  .head {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 54px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .lede {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 40px;
+    line-height: 1.32;
+    color: var(--dim);
+    max-width: 1150px;
+  }
+
+  .lede strong { color: var(--paper); font-weight: 400; }
+
+  .label {
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .ember { color: var(--ember); }
+
+  /* ---------- Scene 1 & 2: cold open ---------- */
+
+  .timecode {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 230px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--amber);
+    text-shadow: 0 0 80px rgba(240, 169, 65, 0.35);
+  }
+
+  .timecode i {
+    font-style: normal;
+    animation: blink 1.2s steps(1) infinite;
+  }
+
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .timecode-day {
+    margin-bottom: 18px;
+  }
+
+  .beats p {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 52px;
+    line-height: 1.25;
+    margin-bottom: 26px;
+  }
+
+  .verdict {
+    margin-top: 44px;
+    padding-top: 44px;
+    border-top: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: 62px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .hint {
+    position: absolute;
+    left: 130px;
+    bottom: 48px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+  }
+
+  /* ---------- Scene 3: title ---------- */
+
+  .title-card { align-items: center; text-align: center; }
+
+  .title {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 210px;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variation-settings: 'opsz' 144;
+    margin: 30px 0 46px;
+  }
+
+  .title em { color: var(--amber); font-weight: 400; }
+
+  .credit {
+    margin-top: 64px;
+    font-family: var(--mono);
+    font-size: 16px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* ---------- Scene 4: the deal ---------- */
+
+  .split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 90px;
+    margin-top: 54px;
+  }
+
+  .split > div {
+    border-top: 1px solid var(--line);
+    padding-top: 30px;
+  }
+
+  .split p {
+    margin-top: 22px;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 40px;
+    line-height: 1.28;
+  }
+
+  .split .small-print p { color: var(--dim); }
+  .split .small-print strong { color: var(--paper); font-weight: 400; }
+
+  .punch {
+    margin-top: 60px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 44px;
+    line-height: 1.25;
+    color: var(--amber);
+  }
+
+  /* ---------- Scene 5: the list ---------- */
+
+  .list-slide { padding: 112px 110px 70px; justify-content: flex-start; }
+
+  .list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 40px;
+    margin-bottom: 30px;
+  }
+
+  .list-head .head { font-size: 40px; white-space: nowrap; }
+
+  .mode {
+    display: grid;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding-bottom: 8px;
+  }
+
+  .mode span { grid-area: 1 / 1; transition: opacity 0.6s ease; }
+  .mode .m-q { color: var(--dim); }
+  .mode .m-s { color: var(--ember); opacity: 0; }
+
+  .questions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 60px;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+  }
+
+  .q {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    padding: 19px 0 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .q .n {
+    font-family: var(--mono);
+    font-size: 16px;
+    color: var(--amber);
+    padding-top: 12px;
+  }
+
+  .q h3 {
+    margin: 0 0 9px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+  }
+
+  .q .under { display: grid; }
+
+  .q .under span {
+    grid-area: 1 / 1;
+    font-size: 18px;
+    line-height: 1.35;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .q .tag { font-family: var(--mono); font-size: 16px; color: var(--faint); }
+  .q .symptom { color: var(--ember); font-weight: 500; opacity: 0; transform: translateY(6px); }
+
+  .list-slide[data-at="1"] .tag { opacity: 0; transform: translateY(-6px); }
+  .list-slide[data-at="1"] .symptom { opacity: 1; transform: none; }
+  .list-slide[data-at="1"] .m-q { opacity: 0; }
+  .list-slide[data-at="1"] .m-s { opacity: 1; }
+  .list-slide[data-at="1"] { --glow: rgba(234, 106, 72, 0.12); }
+
+  /* ---------- Asked too late: the lifecycle ---------- */
+
+  .life-slide { justify-content: flex-start; padding-top: 112px; }
+  .life-slide[data-at="1"] { --glow: rgba(234, 106, 72, 0.12); --gx: 70%; --gy: 60%; }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 34px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stages div {
+    padding: 0 0 16px;
+    font-family: var(--serif);
+    font-size: 36px;
+    letter-spacing: -0.015em;
+    transition: color 0.8s ease;
+  }
+
+  .stages div span {
+    display: block;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--faint);
+    margin-bottom: 6px;
+  }
+
+  .life-slide[data-at="1"] .stages div { color: var(--faint); }
+  .life-slide[data-at="1"] .stages .hot { color: var(--ember); }
+
+  .lane {
+    position: relative;
+    height: 480px;
+    margin-top: 26px;
+  }
+
+  .chip {
+    position: absolute;
+    left: calc(var(--c) * 20%);
+    top: calc(var(--r) * 51px);
+    width: calc(20% - 22px);
+    height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(243, 236, 223, 0.045);
+    font-size: 19px;
+    white-space: nowrap;
+    transition: left 1.2s cubic-bezier(0.6, 0, 0.2, 1), top 1.2s cubic-bezier(0.6, 0, 0.2, 1), border-color 1.2s ease, color 1.2s ease;
+    transition-delay: calc(var(--n) * 70ms);
+  }
+
+  .chip b {
+    font-family: var(--mono);
+    font-weight: 400;
+    font-size: 15px;
+    color: var(--amber);
+    transition: color 1.2s ease;
+  }
+
+  .life-slide[data-at="1"] .chip {
+    left: calc(var(--c2) * 20%);
+    top: calc(var(--r2) * 51px);
+    border-color: rgba(234, 106, 72, 0.55);
+  }
+
+  .life-slide[data-at="1"] .chip b { color: var(--ember); }
+
+  .distance {
+    position: absolute;
+    left: 0;
+    top: 60px;
+    width: 56%;
+  }
+
+  .distance p {
+    margin-top: 20px;
+    font-family: var(--serif);
+    font-size: 46px;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+
+  .life-slide .list-head .head { white-space: nowrap; }
+  .life-slide[data-at="1"] .m-q { opacity: 0; }
+  .life-slide[data-at="1"] .m-s { opacity: 1; }
+
+  /* ---------- Scene 7: three homes ---------- */
+
+  .homes-slide { justify-content: flex-start; padding-top: 118px; }
+
+  .homes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    margin-top: 38px;
+  }
+
+  .home {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 30px 32px 28px;
+    background: linear-gradient(180deg, rgba(243, 236, 223, 0.045), rgba(243, 236, 223, 0.01));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home h3 {
+    margin: 12px 0 6px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 46px;
+    letter-spacing: -0.02em;
+  }
+
+  .home .say {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 25px;
+    color: var(--dim);
+    line-height: 1.3;
+  }
+
+  .home ul {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0;
+    font-size: 21px;
+    line-height: 1.3;
+    color: var(--paper);
+  }
+
+  .home li {
+    padding: 9px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .home .fine {
+    margin-top: auto;
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--amber);
+  }
+
+  .nowhere {
+    margin-top: 26px;
+    border: 1px dashed rgba(234, 106, 72, 0.6);
+    border-radius: 6px;
+    padding: 24px 32px;
+    display: grid;
+    grid-template-columns: 250px 1fr auto;
+    align-items: center;
+    gap: 30px;
+  }
+
+  .nowhere h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 46px;
+    letter-spacing: -0.02em;
+    color: var(--ember);
+  }
+
+  .nowhere p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 27px;
+    color: var(--dim);
+  }
+
+  .nowhere .born {
+    font-family: var(--serif);
+    font-style: normal;
+    font-size: 30px;
+    color: var(--paper);
+  }
+
+  /* ---------- Scene 8: two teams ---------- */
+
+  .teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 70px;
+    margin-top: 48px;
+  }
+
+  .team {
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+
+  .team h3 {
+    margin: 14px 0 18px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 50px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .team dl { margin: 0; }
+
+  .team dt {
+    margin-top: 20px;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  .team dd {
+    margin: 6px 0 0;
+    font-size: 26px;
+    line-height: 1.35;
+    color: var(--paper);
+  }
+
+  .team dd.risk { color: var(--ember); }
+
+  /* ---------- Scene 10: the way ---------- */
+
+  .moves {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 80px;
+    margin-top: 44px;
+  }
+
+  .move {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    padding: 30px 0 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .move .num {
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 78px;
+    line-height: 0.9;
+    color: var(--amber);
+  }
+
+  .move h3 {
+    margin: 0 0 10px;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 38px;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .move p {
+    font-size: 23px;
+    line-height: 1.42;
+    color: var(--dim);
+  }
+
+  /* ---------- Scene 12: end ---------- */
+
+  .next {
+    margin-top: 70px;
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--mono);
+    font-size: 17px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .next::before {
+    content: '';
+    width: 70px;
+    height: 1px;
+    background: var(--amber);
+  }
+
+  /* ---------- Overlays (outside the scaled stage) ---------- */
+
+  #index {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 4, 4, 0.94);
+  }
+
+  #index.open { display: flex; }
+
+  #index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: min(760px, 86vw);
+  }
+
+  #index li button {
+    all: unset;
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    width: 100%;
+    padding: 1.4vh 0;
+    border-top: 1px solid var(--line);
+    cursor: pointer;
+    font-family: var(--serif);
+    font-size: clamp(18px, 2.6vh, 30px);
+    color: var(--dim);
+  }
+
+  #index li button:hover, #index li button.current { color: var(--paper); }
+  #index li button span { font-family: var(--mono); font-size: 0.55em; color: var(--amber); align-self: center; }
+
+  #notes {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 19;
+    display: none;
+    max-height: 34vh;
+    overflow: auto;
+    padding: 18px 28px 22px;
+    background: rgba(20, 18, 16, 0.96);
+    border-top: 1px solid var(--amber);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--paper);
+  }
+
+  #notes.open { display: block; }
+  aside.notes { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, [data-step], .q .under span { transition: none; }
+    .slide.active .r { animation: none; opacity: 1; }
+    .timecode i { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- 1 -->
+  <section class="slide" data-title="Cold open" data-steps="1" style="--gx: 24%; --gy: 44%;">
+    <p class="label timecode-day r">A Tuesday night</p>
+    <div class="timecode r" style="--i: 2">02<i>:</i>14</div>
+    <p class="lede" data-step="1" style="margin-top: 50px;">
+      The platform shuts down a container and starts a new one on another machine.
+      <strong>It does this all the time. It is supposed to.</strong>
+    </p>
+    <div class="hint r" style="--i: 12">→ next &nbsp;·&nbsp; O scenes &nbsp;·&nbsp; N notes &nbsp;·&nbsp; F fullscreen</div>
+    <aside class="notes">Start quiet. No introduction yet. Nothing in this scene is a failure: rescheduling is the platform doing its job. Replace this with your own night if you have a better one.</aside>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-title="Nobody decided" data-steps="1" style="--gx: 78%; --gy: 30%; --glow: rgba(234, 106, 72, 0.11);">
+    <div class="beats">
+      <p class="r">A customer is logged out in the middle of a payment.</p>
+      <p class="r" style="--i: 7">For a few seconds, a nightly job runs in two places at once.</p>
+      <p class="r" style="--i: 14">A batch of invoices goes out twice.</p>
+    </div>
+    <div class="verdict" data-step="1">
+      Nobody made a mistake.<br>
+      <span class="ember">Nobody made a decision, either.</span>
+    </div>
+    <aside class="notes">Let the three lines land one by one. Then the turn: there is no bad commit to find. The session lived in memory. The job assumed it was alone. Those were never decisions. They were defaults nobody examined.</aside>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide title-card" data-title="The Thing Right" style="--gx: 50%; --gy: 46%; --glow: rgba(240, 169, 65, 0.17);">
+    <p class="label r">A story about building systems</p>
+    <h1 class="title r" style="--i: 2">The Thing <em>Right</em></h1>
+    <p class="lede r" style="--i: 5; max-width: 1000px;">Building the right thing is one story. This is the other one:<br><strong>what does a team need to build the thing right?</strong></p>
+    <p class="credit r" style="--i: 8">Ørjan Markhus Lillevik &nbsp;·&nbsp; Principal Architect</p>
+    <aside class="notes">Now introduce yourself. You have helped shape and modernise systems many times. This is not about what to build. It is about the craft of building it so it survives contact with production, and what that asks of every single team.</aside>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-title="The deal" data-steps="1" style="--gx: 16%; --gy: 22%;">
+    <h2 class="head r">Every modern platform offers the same deal.</h2>
+    <div class="split">
+      <div class="r" style="--i: 2">
+        <span class="label">The promise</span>
+        <p>Scale when you need it. Healing when something breaks. Close to 100% uptime.</p>
+      </div>
+      <div class="small-print r" style="--i: 5">
+        <span class="label ember">The small print</span>
+        <p>To keep that promise, the platform will <strong>stop, move, copy and replace</strong> your code whenever it needs to. Without asking.</p>
+      </div>
+    </div>
+    <p class="punch" data-step="1">The platform keeps its end of the deal only if your code keeps its own.</p>
+    <aside class="notes">Kubernetes or anything like it. Uptime does not come from machines that never fail. It comes from software that does not care when they do. That shifts responsibility to the team, and most teams were never told. Example: Kubernetes does not guarantee that exactly one copy of a worker is running.</aside>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide list-slide" data-title="The invisible list" data-steps="1" style="--gx: 86%; --gy: 12%;">
+    <div class="list-head r">
+      <h2 class="head">The platform quietly asks every team <em>ten questions.</em></h2>
+      <div class="mode"><span class="m-q">The question</span><span class="m-s">What you see when nobody answered</span></div>
+    </div>
+    <div class="questions r" style="--i: 3">
+      <div class="q"><span class="n">01</span><div><h3>Can any copy of you die at any moment?</h3><div class="under"><span class="tag">stateless · graceful shutdown · health checks</span><span class="symptom">Users logged out and requests lost on every deploy</span></div></div></div>
+      <div class="q"><span class="n">02</span><div><h3>What happens when two of you run at once?</h3><div class="under"><span class="tag">leader election · idempotency</span><span class="symptom">The job that ran twice. The invoice sent twice.</span></div></div></div>
+      <div class="q"><span class="n">03</span><div><h3>Can you be replaced while you are serving?</h3><div class="under"><span class="tag">rolling updates · compatible schema changes</span><span class="symptom">Releases at night, and a freeze before every holiday</span></div></div></div>
+      <div class="q"><span class="n">04</span><div><h3>How does traffic reach you?</h3><div class="under"><span class="tag">ingress · TLS · timeouts · rate limits</span><span class="symptom">One slow client takes everyone down</span></div></div></div>
+      <div class="q"><span class="n">05</span><div><h3>What do you do when a neighbour is down?</h3><div class="under"><span class="tag">sync vs async · timeouts · retries · contracts</span><span class="symptom">One system fails and five follow</span></div></div></div>
+      <div class="q"><span class="n">06</span><div><h3>Where does your state live?</h3><div class="under"><span class="tag">database · cache · queue · object storage</span><span class="symptom">The backup nobody has ever restored</span></div></div></div>
+      <div class="q"><span class="n">07</span><div><h3>How do you know you are broken?</h3><div class="under"><span class="tag">logs · metrics · traces · alerts</span><span class="symptom">Customers report the incident before you do</span></div></div></div>
+      <div class="q"><span class="n">08</span><div><h3>Who is allowed to call you?</h3><div class="under"><span class="tag">identity · authorisation · secrets · network policy</span><span class="symptom">Everything inside the wall trusts everything else</span></div></div></div>
+      <div class="q"><span class="n">09</span><div><h3>How old is what you run?</h3><div class="under"><span class="tag">dependencies · base images · runtimes</span><span class="symptom">The upgrade that takes a quarter</span></div></div></div>
+      <div class="q"><span class="n">10</span><div><h3>How do you know a change is safe?</h3><div class="under"><span class="tag">tests · pipeline · rollback</span><span class="symptom">Every change needs the one person who knows</span></div></div></div>
+    </div>
+    <aside class="notes">Do not read all ten. Pick two or three you have lived. Technical people will recognise the terms underneath. Then press next: the same list flips to what leaders actually see. Ask the room which of these they recognise. This is the slide to come back to during the dialogue.</aside>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-title="The turn" data-steps="1" style="--gx: 30%; --gy: 62%; --glow: rgba(234, 106, 72, 0.1);">
+    <p class="label r">So when leaders say &ldquo;we are drowning in tech debt&rdquo;</p>
+    <h2 class="display r" style="--i: 3; margin-top: 34px;">Tech debt is rarely a decision someone made badly.</h2>
+    <h2 class="display" data-step="1" style="margin-top: 34px;"><em>It is a decision nobody knew they were making.</em></h2>
+    <aside class="notes">This is the reframe. The teams are not heading in the wrong direction. They are answering questions they did not know they were asked. That is not a motivation problem or a discipline problem. It is a question of where knowledge lives.</aside>
+  </section>
+
+  <!-- Asked too late -->
+  <section class="slide life-slide" data-title="Asked too late" data-steps="1" style="--gx: 14%; --gy: 40%;">
+    <div class="list-head r" style="margin-bottom: 0;">
+      <h2 class="head">Every question has a moment when it is <em>cheap to answer.</em></h2>
+      <div class="mode"><span class="m-q">Where it is cheap</span><span class="m-s">Where it is discovered</span></div>
+    </div>
+    <div class="stages r" style="--i: 2">
+      <div><span>01</span>Plan</div>
+      <div><span>02</span>Build</div>
+      <div><span>03</span>Ship</div>
+      <div class="hot"><span>04</span>Run</div>
+      <div><span>05</span>Maintain</div>
+    </div>
+    <div class="lane r" style="--i: 4">
+      <div class="chip" style="--n: 0; --c: 0; --r: 0; --c2: 3; --r2: 0;"><b>01</b>Can a copy die?</div>
+      <div class="chip" style="--n: 1; --c: 0; --r: 1; --c2: 3; --r2: 1;"><b>02</b>Two at once?</div>
+      <div class="chip" style="--n: 2; --c: 1; --r: 0; --c2: 3; --r2: 2;"><b>03</b>Replaced live?</div>
+      <div class="chip" style="--n: 3; --c: 2; --r: 0; --c2: 3; --r2: 3;"><b>04</b>Traffic in?</div>
+      <div class="chip" style="--n: 4; --c: 0; --r: 2; --c2: 3; --r2: 4;"><b>05</b>Neighbour down?</div>
+      <div class="chip" style="--n: 5; --c: 0; --r: 3; --c2: 3; --r2: 5;"><b>06</b>Where is state?</div>
+      <div class="chip" style="--n: 6; --c: 3; --r: 0; --c2: 3; --r2: 6;"><b>07</b>Are we broken?</div>
+      <div class="chip" style="--n: 7; --c: 0; --r: 4; --c2: 3; --r2: 7;"><b>08</b>Who may call?</div>
+      <div class="chip" style="--n: 8; --c: 4; --r: 0; --c2: 4; --r2: 0;"><b>09</b>How old?</div>
+      <div class="chip" style="--n: 9; --c: 1; --r: 1; --c2: 3; --r2: 8;"><b>10</b>Change safe?</div>
+      <div class="distance" data-step="1">
+        <span class="label ember">02:14 was a planning question</span>
+        <p>Tech debt is the distance between where a question should have been asked and where it finally was.</p>
+      </div>
+    </div>
+    <aside class="notes">Same ten questions, same numbers as the list. Half of them belong in planning, before any code exists. Press next: left unanswered, nearly all of them are discovered in production. The night in the cold open was a planning question answered in Run. This also sets up the AI session: its skills are organised by these same stages, so the question gets raised where it is cheap.</aside>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide homes-slide" data-title="Three homes" data-steps="1" style="--gx: 50%; --gy: 8%;">
+    <h2 class="head r">Every answer has to <em>live somewhere.</em></h2>
+    <div class="homes">
+      <div class="home r" style="--i: 2">
+        <span class="label">In the platform</span>
+        <h3>Built in</h3>
+        <p class="say">Answered once, for everyone.</p>
+        <ul><li>Ingress and TLS</li><li>Log shipping and dashboards</li><li>Base images and the deploy pipeline</li></ul>
+        <p class="fine">Raises the floor.<br>Does not replace judgment.</p>
+      </div>
+      <div class="home r" style="--i: 4">
+        <span class="label">In the team</span>
+        <h3>Understood</h3>
+        <p class="say">Known by the people who build it.</p>
+        <ul><li>What must never happen twice</li><li>Sync or async, and why</li><li>What is worth waking someone for</li></ul>
+        <p class="fine">For answers that depend on<br>what you are building.</p>
+      </div>
+      <div class="home r" style="--i: 6">
+        <span class="label">Within reach</span>
+        <h3>Borrowed</h3>
+        <p class="say">From someone who has done it before.</p>
+        <ul><li>Choosing the right kind of storage</li><li>Threat modelling</li><li>The first large migration</li></ul>
+        <p class="fine">Works only if the team<br>knows when to ask.</p>
+      </div>
+    </div>
+    <div class="nowhere" data-step="1">
+      <h3>Nowhere</h3>
+      <p>Answered by accident, by whoever was there, on the day it came up.</p>
+      <p class="born">This is where tech debt is born.</p>
+    </div>
+    <aside class="notes">You have a platform. That is the first home, and it is the cheapest one: decide once, everyone inherits it. But a platform can only carry answers that are the same for every team. The rest must live in the team or be within reach. Then reveal the fourth: answers with no home. Leaders often assume the platform took everything.</aside>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-title="Not all teams are equal" data-steps="1" style="--gx: 82%; --gy: 70%;">
+    <h2 class="head r">Same list. <em>Different problem.</em></h2>
+    <div class="teams">
+      <div class="team r" style="--i: 2">
+        <span class="label">The inherited system</span>
+        <h3>The answers were given years ago, by people who have left.</h3>
+        <dl>
+          <dt>The job</dt><dd>Keep it updated. Understand what a change will touch.</dd>
+          <dt>The risk</dt><dd class="risk">Every change is a guess about many moving parts.</dd>
+        </dl>
+      </div>
+      <div class="team r" style="--i: 5">
+        <span class="label">The new system</span>
+        <h3>Every question is still open.</h3>
+        <dl>
+          <dt>The job</dt><dd>Decide, or adopt what the organisation has already decided.</dd>
+          <dt>The risk</dt><dd class="risk">Ten decisions made in one sprint, by whoever was in the room.</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="punch" data-step="1" style="margin-top: 46px;">One yardstick for every team will misread most of them.</p>
+    <aside class="notes">This takes the blame out of the room. A team maintaining a fifteen-year-old system and a team starting fresh face the same list from opposite ends. Size matters too: four people cannot hold what twelve can. There is no single right direction, so asking why teams are not heading in it will not give a useful answer.</aside>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-title="The minimum" data-steps="1" style="--gx: 20%; --gy: 30%;">
+    <h2 class="display r">You cannot put an architect in every team.</h2>
+    <h2 class="display" data-step="1" style="margin-top: 34px;"><em>You can make sure every team recognises the questions.</em></h2>
+    <p class="lede" data-step="1" style="margin-top: 50px;">The minimum is not knowing the answer. It is knowing there is a question, and who to ask.</p>
+    <aside class="notes">Your own experience goes here: the call that came in time, and the call that came a year too late. The difference was never talent. It was whether someone on the team noticed that this was a moment to ask.</aside>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-title="The way" style="--gx: 86%; --gy: 20%;">
+    <h2 class="head r">Four moves for <em>leadership.</em></h2>
+    <div class="moves">
+      <div class="move r" style="--i: 2"><span class="num">1</span><div><h3>Make the list visible</h3><p>Write down what your platform asks of every team. Most teams have never seen it in one place.</p></div></div>
+      <div class="move r" style="--i: 4"><span class="num">2</span><div><h3>Decide once what should be decided once</h3><p>If the answer is the same for every team, build it in as the default. A guideline is not a home.</p></div></div>
+      <div class="move r" style="--i: 6"><span class="num">3</span><div><h3>Make asking cheap</h3><p>Keep experienced people within reach of every team, and treat a good question as good work.</p></div></div>
+      <div class="move r" style="--i: 8"><span class="num">4</span><div><h3>Meet each team where it is</h3><p>Stop asking which teams are behind. Ask which answers have no home, team by team.</p></div></div>
+    </div>
+    <aside class="notes">Not a programme, four moves. One: the list for their platform will differ from mine, and writing it is itself the exercise. Two: paved road, the right way must be the easy way. Three: enabling people who go to the teams, not a review board teams must come to. Four: a conversation per team, not a maturity score.</aside>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-title="Then came the agents" data-steps="2" style="--gx: 70%; --gy: 40%; --glow: rgba(240, 169, 65, 0.15);">
+    <p class="label r">One more thing</p>
+    <h2 class="display r" style="--i: 2; margin-top: 30px;">Then came the agents.</h2>
+    <p class="lede" data-step="1" style="margin-top: 46px;">An AI agent will build a service in an afternoon. It will answer all ten questions with total confidence, <strong>whether or not anyone asked them.</strong></p>
+    <p class="punch" data-step="2" style="margin-top: 46px;">Speed multiplies what a team knows. And what it does not.</p>
+    <aside class="notes">This is the bridge to the next session. Teams that know the list get faster. Teams that do not will produce the same debt at many times the pace. So the question of where knowledge lives just became more urgent.</aside>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-title="The question" data-steps="1" style="--gx: 30%; --gy: 50%; --glow: rgba(240, 169, 65, 0.17);">
+    <p class="label r">The question back to you</p>
+    <h2 class="display r" style="--i: 2; margin-top: 30px; font-size: 118px;">Where do your answers<br><em>live today?</em></h2>
+    <div data-step="1">
+      <p class="lede" style="margin-top: 50px;">An agent can read. That makes written-down knowledge a fourth home: present in every team, at the moment the decision is made.</p>
+      <div class="next">To be continued: AI-driven development</div>
+    </div>
+    <aside class="notes">Stop here and let them talk. Go back to the list (scene 5), the lifecycle (scene 7) or the homes (scene 8) as the conversation needs. Reveal the last step only when you are ready to hand over to the AI session: shared skills, glossaries and decision records are how knowledge reaches both people and agents.</aside>
+  </section>
+
+  <div class="slate" id="slate"></div>
+  <div class="counter" id="counter"></div>
+  <div class="progress" id="progress"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<div id="index"><ol id="index-list"></ol></div>
+<div id="notes"></div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var slate = document.getElementById('slate');
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var index = document.getElementById('index');
+  var indexList = document.getElementById('index-list');
+  var notes = document.getElementById('notes');
+  var cur = 0;
+  var step = 0;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function steps(i) { return parseInt(slides[i].getAttribute('data-steps') || '0', 10); }
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+
+  function render() {
+    slides.forEach(function (el, i) {
+      el.classList.toggle('active', i === cur);
+    });
+    var el = slides[cur];
+    el.setAttribute('data-at', step);
+    Array.prototype.forEach.call(el.querySelectorAll('[data-step]'), function (node) {
+      node.classList.toggle('on', parseInt(node.getAttribute('data-step'), 10) <= step);
+    });
+    slate.innerHTML = '<b>Scene ' + pad(cur + 1) + '</b> &nbsp;·&nbsp; ' + el.getAttribute('data-title');
+    counter.textContent = pad(cur + 1) + ' / ' + pad(slides.length);
+    progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+    var note = el.querySelector('aside.notes');
+    notes.textContent = note ? note.textContent : '';
+    Array.prototype.forEach.call(indexList.querySelectorAll('button'), function (b, i) {
+      b.classList.toggle('current', i === cur);
+    });
+    var hash = '#' + (cur + 1) + (step ? '.' + step : '');
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  function go(i, s) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    step = Math.max(0, Math.min(steps(cur), s || 0));
+    render();
+  }
+
+  function next() {
+    if (step < steps(cur)) go(cur, step + 1);
+    else if (cur < slides.length - 1) go(cur + 1, 0);
+  }
+
+  function prev() {
+    if (step > 0) go(cur, step - 1);
+    else if (cur > 0) go(cur - 1, steps(cur - 1));
+  }
+
+  function fromHash() {
+    var m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+    if (m) go(parseInt(m[1], 10) - 1, parseInt(m[2] || '0', 10));
+    else go(0, 0);
+  }
+
+  slides.forEach(function (el, i) {
+    var li = document.createElement('li');
+    var b = document.createElement('button');
+    b.innerHTML = '<span>' + pad(i + 1) + '</span>' + el.getAttribute('data-title');
+    b.addEventListener('click', function () {
+      index.classList.remove('open');
+      go(i, 0);
+    });
+    li.appendChild(b);
+    indexList.appendChild(li);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'Escape') { index.classList.remove('open'); return; }
+    if (k === 'o' || k === 'O') { index.classList.toggle('open'); return; }
+    if (k === 'n' || k === 'N') { notes.classList.toggle('open'); return; }
+    if (k === 'f' || k === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+      return;
+    }
+    if (index.classList.contains('open')) return;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+    else if (k === 'Home') go(0, 0);
+    else if (k === 'End') go(slides.length - 1, 0);
+  });
+
+  stage.addEventListener('click', function (e) {
+    var x = e.clientX / window.innerWidth;
+    if (x < 0.2) prev(); else next();
+  });
+
+  index.addEventListener('click', function (e) {
+    if (e.target === index) index.classList.remove('open');
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit();
+  fromHash();
+})();
+</script>
+</body>
+</html>
